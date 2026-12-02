@@ -1,0 +1,36 @@
+name: CI
+
+# From templates/ci.yml of LandinHaus/workflows. Add the product jobs to `needs` of `check` and the CodeQL
+# languages once the code exists.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  merge_group:
+  schedule:
+    - cron: '37 5 * * 1' # Monday 05:37, CodeQL and zizmor on unchanged code
+      timezone: Europe/Berlin
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  gates:
+    permissions: { contents: read, pull-requests: read }
+    # No LandinHaus/workflows release yet; move to the first release.
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@ed1afb4262d32273390590bcf0fe219ada54f5ec # main 2026-12-02
+  codeql:
+    permissions: { security-events: write, contents: read, actions: read }
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@ed1afb4262d32273390590bcf0fe219ada54f5ec # main 2026-12-02
+    with:
+      languages: '["actions"]'
+  check:
+    if: always()
+    needs: [gates]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}

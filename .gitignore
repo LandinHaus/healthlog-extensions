@@ -1,0 +1,28 @@
+# Health data never enters this repository: device and account exports, stores, snapshots and reports.
+# Synthetic test fixtures are the only exception, under a fixtures/synthetic/ folder.
+*.fit
+*.FIT
+*.gpx
+*.tcx
+*.csv
+*.zip
+*.pdf
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+*export*.json
+DI_CONNECT/
+/data/
+/snapshot/
+!**/fixtures/synthetic/**
+
+# Secrets
+.env
+.env.*
+
+# Build and tool output
+node_modules/
+dist/
+coverage/

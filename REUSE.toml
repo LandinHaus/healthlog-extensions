@@ -1,0 +1,7 @@
+version = 1
+
+# Code and docs (LICENSE). Own data files have no decided license yet: give them their own annotation when the first one is added.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 the ownpulse contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
