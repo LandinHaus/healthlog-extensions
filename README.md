@@ -1,11 +1,11 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LandinHaus/brand/main/ownpulse/ownpulse-dark.svg">
-  <img src="https://raw.githubusercontent.com/LandinHaus/brand/main/ownpulse/ownpulse-light.svg" width="360" alt="ownpulse">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LandinHaus/brand/main/health/health-dark.svg">
+  <img src="https://raw.githubusercontent.com/LandinHaus/brand/main/health/health-light.svg" width="360" alt="LandinHaus health">
 </picture>
 
-ownpulse shows your wearable data against your own past. Each morning it imports last night's values from your Garmin account, compares them with your usual range and tells you in plain sentences what changed and what in your day coincided with it. It runs on your own server, keeps your whole history in one file you own and sends your data to no one.
+LandinHaus health shows your wearable data against your own past. Each morning it imports last night's values from your Garmin account, compares them with your usual range and tells you in plain sentences what changed and what in your day coincided with it. It runs on your own server, keeps your whole history in one file you own and sends your data to no one.
 
-**ownpulse is a non-commercial personal wellbeing and self-tracking tool, not a medical device.** It does not diagnose, treat or prevent anything. If you feel unwell or are worried about your health, talk to a doctor.
+**LandinHaus health is a non-commercial personal wellbeing and self-tracking tool, not a medical device.** It does not diagnose, treat or prevent anything. If you feel unwell or are worried about your health, talk to a doctor.
 
 ## Status
 
@@ -22,11 +22,11 @@ First release (v0.1), Garmin and the morning view:
 - Collects the week on one page in the app. No push notifications.
 - Exports all your data as one versioned file.
 
-Second release (v0.2): a guided morning HRV test with a Polar H10 chest strap in the browser, blood pressure readings from an OMRON cuff, and ECG reports kept as the device's own PDF (never read or interpreted by ownpulse).
+Second release (v0.2): a guided morning HRV test with a Polar H10 chest strap in the browser, blood pressure readings from an OMRON cuff, and ECG reports kept as the device's own PDF (never read or interpreted by the app).
 
 ## Your data
 
-- Your data stays on your server. ownpulse has no account system, cloud service or telemetry of its own; its only outbound connection is to the data sources you set up.
+- Your data stays on your server. The app has no account system, cloud service or telemetry of its own; its only outbound connection is to the data sources you set up.
 - Health data never goes into this repository, its issues, pull requests or CI. Tests use synthetic data only.
 
 ## Docs

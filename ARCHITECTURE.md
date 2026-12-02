@@ -1,6 +1,6 @@
 # Architecture
 
-ownpulse is one Node process that serves the API, the web app and the scheduled imports, with one SQLite file as its store. It is built for a single person on a home server and is reached only through a reverse proxy that handles the login.
+LandinHaus health is one Node process that serves the API, the web app and the scheduled imports, with one SQLite file as its store. It is built for a single person on a home server and is reached only through a reverse proxy that handles the login.
 
 ## Stack
 
