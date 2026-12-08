@@ -1,6 +1,9 @@
 # Relative paths resolve from deploy/, the folder of the first compose file.
 # Test override: a stub auth service and a loopback port in place of 80 and 443.
 services:
+  ownpulse:
+    # The image CI built; never pulled.
+    pull_policy: never
   proxy:
     ports: !override
       - 127.0.0.1:8080:8080

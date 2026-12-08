@@ -6,7 +6,13 @@ cd "$(dirname "$0")/.."
 compose=(${COMPOSE:-docker compose} -p ownpulse-test -f compose.yaml -f test/compose.test.yaml)
 body=$(mktemp)
 export OWNPULSE_HOST=:8080 FORWARD_AUTH_UPSTREAM=auth:9091
-trap 'rm -f "$body"; "${compose[@]}" -f test/compose.echo.yaml down -v >/dev/null 2>&1 || true' EXIT
+cleanup() {
+  local status=$?
+  rm -f "$body"
+  ((status == 0)) || "${compose[@]}" -f test/compose.echo.yaml logs || true
+  "${compose[@]}" -f test/compose.echo.yaml down -v >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
 
 # expect <auth answer> <path> <status and body>: request through the proxy with a forged user header.
 expect() {
@@ -25,11 +31,11 @@ expect() {
   echo "auth $1, $2: ok"
 }
 
-"${compose[@]}" up -d --pull never
+"${compose[@]}" up -d
 expect allow /health '200 {"status":"ok"}'
 expect deny /health '401 '
 
-"${compose[@]}" -f test/compose.echo.yaml up -d --pull never
+"${compose[@]}" -f test/compose.echo.yaml up -d
 expect allow / '200 user=synthetic-user'
 expect noheader / '200 user='
 expect deny / '401 '

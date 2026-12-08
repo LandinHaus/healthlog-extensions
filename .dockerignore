@@ -22,3 +22,12 @@
 **/*.db
 **/*.db-*
 **/.env*
+**/*.fit
+**/*.FIT
+**/*.gpx
+**/*.tcx
+**/*.csv
+**/*.zip
+**/*.pdf
+**/*export*.json
+**/DI_CONNECT

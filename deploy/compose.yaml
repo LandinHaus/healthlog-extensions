@@ -3,6 +3,7 @@
 # for example authelia:9091), then run `docker compose up -d` in this folder.
 # A private image needs `docker login ghcr.io` on the server first.
 # The auth service must share the default network with the proxy, never the app network.
+# For an auth service in another stack, declare that stack's network here as `default: {name: <network>, external: true}`.
 name: ownpulse
 services:
   ownpulse:
@@ -12,12 +13,18 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    # Node runs as PID 1 otherwise and ignores SIGTERM.
+    init: true
     # No published port and its own network: only the proxy reaches the app.
     networks: [app]
   proxy:
     image: docker.io/library/caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
     restart: unless-stopped
     depends_on: [ownpulse]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
     networks: [app, default]
     ports:
       - 80:80
@@ -33,6 +40,8 @@ services:
 networks:
   default:
   app:
+    # No route out: the app answers the proxy only.
+    internal: true
 volumes:
   caddy-data:
   caddy-config:
