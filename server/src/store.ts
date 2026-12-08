@@ -22,8 +22,7 @@ CREATE TABLE source (
   vendor TEXT NOT NULL,
   device TEXT NOT NULL,
   firmware TEXT NOT NULL,
-  ${ms('from_ms')},
-  UNIQUE (vendor, device, firmware, from_ms)
+  ${ms('from_ms')}
 ) STRICT;
 
 CREATE TABLE import_run (

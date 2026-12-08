@@ -198,6 +198,9 @@ test('a device or firmware change starts a new baseline segment', () => {
   const sameInstant = seen('Test Watch 1', '1.02', 4);
   assert.notEqual(sameInstant, back, 'a change seen at the same instant starts a segment');
   assert.equal(seen('Test Watch 1', '1.02', 4), sameInstant, 'and stays the current one');
+  const otherDevice = seen('Test Watch 2', '1.02', 4);
+  const backAgain = seen('Test Watch 1', '1.02', 4);
+  assert.ok(![sameInstant, otherDevice].includes(backAgain), 'a change back at the same instant starts a segment');
   for (const atMs of [start + 0.5, Number.POSITIVE_INFINITY, start / 1000]) {
     assert.throws(
       () => recordSource(db, { vendor: 'garmin', device: 'Test Watch 1', firmware: '1.02', atMs }),
