@@ -1,9 +1,18 @@
-# From templates/dependabot.yml of LandinHaus/workflows; add the npm entry with the first package.json.
+# From templates/dependabot.yml of LandinHaus/workflows.
 # Pins of LandinHaus/workflows get their own group. A 3-day cooldown lets a broken or malicious release be pulled first.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 3}
+    commit-message: {prefix: chore, include: scope}
+    groups:
+      all:
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    directories: [/, /.github/pnpm]
     schedule: {interval: weekly}
     cooldown: {default-days: 3}
     commit-message: {prefix: chore, include: scope}
