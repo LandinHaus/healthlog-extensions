@@ -18,10 +18,10 @@ jobs:
   gates:
     permissions: { contents: read, pull-requests: read }
     # No LandinHaus/workflows release yet; move to the first release.
-    uses: LandinHaus/workflows/.github/workflows/gates.yml@ed1afb4262d32273390590bcf0fe219ada54f5ec # main 2026-12-02
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@8da5463f8ff1bf1f3da73cfc50de554c93fc4940 # main 2026-12-02
   codeql:
     permissions: { security-events: write, contents: read, actions: read }
-    uses: LandinHaus/workflows/.github/workflows/codeql.yml@ed1afb4262d32273390590bcf0fe219ada54f5ec # main 2026-12-02
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@8da5463f8ff1bf1f3da73cfc50de554c93fc4940 # main 2026-12-02
     with:
       languages: '["actions", "javascript-typescript"]'
   # Only GitHub-owned actions and an allowlist may run here, so pnpm comes from npm and REUSE from its image.
