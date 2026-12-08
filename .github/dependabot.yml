@@ -20,3 +20,21 @@ updates:
       all:
         patterns:
           - '*'
+  - package-ecosystem: docker
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 3}
+    commit-message: {prefix: chore, include: scope}
+    groups:
+      all:
+        patterns:
+          - '*'
+  - package-ecosystem: docker-compose
+    directories: [/deploy, /deploy/test]
+    schedule: {interval: weekly}
+    cooldown: {default-days: 3}
+    commit-message: {prefix: chore, include: scope}
+    groups:
+      all:
+        patterns:
+          - '*'

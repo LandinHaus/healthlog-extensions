@@ -1,0 +1,13 @@
+{$OWNPULSE_HOST} {
+	# route keeps this order: drop the client's user header, ask the auth service, then proxy.
+	route {
+		# Only the auth service may name the user; ownpulse trusts this header from the proxy alone.
+		request_header -Remote-User
+		forward_auth {$FORWARD_AUTH_UPSTREAM} {
+			# Authelia's endpoint by default; set FORWARD_AUTH_URI for another auth service.
+			uri {$FORWARD_AUTH_URI}
+			copy_headers Remote-User
+		}
+		reverse_proxy ownpulse:3000
+	}
+}
