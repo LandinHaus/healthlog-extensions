@@ -1,10 +1,15 @@
+import { closeSync, constants, openSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 // Naming: a timestamp column ends in `_ms` (UTC milliseconds since the epoch), a value column ends in its unit.
 // `day` is the local calendar date as YYYY-MM-DD, the upsert key of the daily tables.
-// 2000-01-01 UTC as the lower bound rejects timestamps written in seconds.
-const ms = (column: string) => `${column} INTEGER NOT NULL CHECK (${column} >= 946684800000)`;
-const day = "day TEXT NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]')";
+// Bounds 2000-01-01 and 2100-01-01 UTC reject timestamps written in seconds or microseconds.
+const MIN_MS = 946684800000;
+const MAX_MS = 4102444800000;
+const bounds = (column: string) => `CHECK (${column} BETWEEN ${MIN_MS} AND ${MAX_MS})`;
+const ms = (column: string) => `${column} INTEGER NOT NULL ${bounds(column)}`;
+// IS, not =: date() returns NULL for an impossible date, and a NULL check passes.
+const day = 'day TEXT NOT NULL CHECK (date(day) IS day)';
 const provenance = `source_id INTEGER NOT NULL REFERENCES source (id),
   import_run_id INTEGER NOT NULL REFERENCES import_run (id),
   ${ms('updated_ms')}`;
@@ -18,7 +23,7 @@ CREATE TABLE source (
   device TEXT NOT NULL,
   firmware TEXT NOT NULL,
   ${ms('from_ms')},
-  UNIQUE (vendor, from_ms)
+  UNIQUE (vendor, device, firmware, from_ms)
 ) STRICT;
 
 CREATE TABLE import_run (
@@ -26,7 +31,7 @@ CREATE TABLE import_run (
   kind TEXT NOT NULL CHECK (kind IN ('garmin_api', 'garmin_archive')),
   status TEXT NOT NULL CHECK (status IN ('running', 'ok', 'failed')),
   ${ms('started_ms')},
-  finished_ms INTEGER CHECK (finished_ms >= started_ms)
+  finished_ms INTEGER ${bounds('finished_ms')} CHECK (finished_ms >= started_ms)
 ) STRICT;
 
 CREATE TABLE daily_summary (
@@ -83,7 +88,7 @@ CREATE TABLE tag (
   id INTEGER PRIMARY KEY,
   label TEXT NOT NULL,
   ${ms('start_ms')},
-  end_ms INTEGER CHECK (end_ms > start_ms),
+  end_ms INTEGER ${bounds('end_ms')} CHECK (end_ms > start_ms),
   ${ms('created_ms')}
 ) STRICT;
 
@@ -101,8 +106,8 @@ CREATE TABLE hint (
 
 export function migrate(db: DatabaseSync, migrations: readonly string[] = MIGRATIONS): void {
   const applied = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-  if (applied > migrations.length) {
-    throw new Error(`Store schema version ${applied} is newer than this build (${migrations.length}).`);
+  if (applied < 0 || applied > migrations.length) {
+    throw new Error(`Store schema version ${applied} is not one this build knows (0 to ${migrations.length}).`);
   }
   for (const [index, sql] of migrations.slice(applied).entries()) {
     db.exec('BEGIN');
@@ -111,7 +116,8 @@ export function migrate(db: DatabaseSync, migrations: readonly string[] = MIGRAT
       db.exec(`PRAGMA user_version = ${applied + index + 1}`);
       db.exec('COMMIT');
     } catch (error) {
-      db.exec('ROLLBACK');
+      // SQLite rolls back by itself on some errors (full disk); a second ROLLBACK would hide the cause.
+      if (db.isTransaction) db.exec('ROLLBACK');
       throw error;
     }
   }
@@ -119,10 +125,19 @@ export function migrate(db: DatabaseSync, migrations: readonly string[] = MIGRAT
 
 // Foreign keys are on by the DatabaseSync default. Migrating before WAL leaves a refused newer store untouched.
 export function openStore(path: string): DatabaseSync {
+  // The store holds health data: create it readable by its owner only. SQLite gives -wal and -shm the same mode.
+  if (path !== ':memory:') {
+    try {
+      closeSync(openSync(path, constants.O_CREAT | constants.O_EXCL | constants.O_RDWR, 0o600));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    }
+  }
   const db = new DatabaseSync(path);
   try {
     migrate(db);
-    db.exec('PRAGMA journal_mode = WAL');
+    const mode = db.prepare('PRAGMA journal_mode = WAL').get()?.journal_mode;
+    if (mode !== 'wal') throw new Error(`The store needs WAL mode, but its journal mode stays ${mode}.`);
   } catch (error) {
     db.close();
     throw error;
@@ -145,8 +160,14 @@ export interface SourceObservation {
  */
 // shortcut: segments follow observation order; an archive import that adds older observations later needs a split rule.
 export function recordSource(db: DatabaseSync, { vendor, device, firmware, atMs }: SourceObservation): number {
+  if (!Number.isSafeInteger(atMs) || atMs < MIN_MS || atMs > MAX_MS) {
+    throw new RangeError('atMs must be an integer of UTC milliseconds between 2000 and 2100.');
+  }
+  // id breaks the tie when a change is seen at the same instant as the segment it ends.
   const current = db
-    .prepare('SELECT id, device, firmware FROM source WHERE vendor = ? AND from_ms <= ? ORDER BY from_ms DESC LIMIT 1')
+    .prepare(
+      'SELECT id, device, firmware FROM source WHERE vendor = ? AND from_ms <= ? ORDER BY from_ms DESC, id DESC LIMIT 1',
+    )
     .get(vendor, atMs);
   if (current?.device === device && current.firmware === firmware) return Number(current.id);
   const inserted = db

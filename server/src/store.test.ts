@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
@@ -70,6 +70,8 @@ test('every column is an id, a timestamp in ms, a value with its unit or a named
       const name = String(column.name);
       if (column.type === 'TEXT') assert.ok(text.includes(name) || name.endsWith('_id'), `${table}.${name}`);
       else assert.match(name, suffix, `${table}.${name}`);
+      // hrv_rmssd_ms is a duration, not a timestamp.
+      if (name.endsWith('_ms') && name !== 'hrv_rmssd_ms') assert.equal(column.type, 'INTEGER', `${table}.${name}`);
     }
   }
   db.close();
@@ -84,7 +86,8 @@ test('timestamp columns refuse seconds and text', () => {
     const columns = Object.keys(row).filter((c) => c.endsWith('_ms') && c !== 'hrv_rmssd_ms');
     assert.ok(columns.length > 0, `timestamps in the ${table} fixture`);
     for (const column of columns) {
-      for (const wrong of [Math.floor(Number(row[column]) / 1000), '2026-01-01T00:00:00Z']) {
+      const value = Number(row[column]);
+      for (const wrong of [Math.floor(value / 1000), value * 1000, '2026-01-01T00:00:00Z']) {
         assert.throws(
           () => insert(db, table, { ...row, [column]: wrong }),
           /CHECK constraint failed|cannot store TEXT/,
@@ -96,11 +99,13 @@ test('timestamp columns refuse seconds and text', () => {
   db.close();
 });
 
-test('the store runs in WAL mode with foreign keys on', () => {
-  const db = openStore(storePath());
+test('the store runs in WAL mode with foreign keys on, readable by its owner only', () => {
+  const path = storePath();
+  const db = openStore(path);
   assert.equal(pragma(db, 'journal_mode'), 'wal');
   assert.equal(pragma(db, 'foreign_keys'), 1);
   insertAll(db);
+  for (const file of [path, `${path}-wal`]) assert.equal(statSync(file).mode & 0o777, 0o600, `${file} is owner-only`);
   const night = { ...fixture.night_metric?.[0], day: '2026-01-03', source_id: 99 };
   assert.throws(() => insert(db, 'night_metric', night), /FOREIGN KEY/);
   db.close();
@@ -128,12 +133,40 @@ test('a store from a newer build is refused and left as it was', () => {
   db.exec(`PRAGMA user_version = ${MIGRATIONS.length + 1}`);
   db.close();
 
-  assert.throws(() => openStore(path), /newer than this build/);
+  assert.throws(() => openStore(path), /not one this build knows/);
   const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
   const raw = new DatabaseSync(path);
   assert.equal(pragma(raw, 'journal_mode'), 'delete');
   assert.equal(pragma(raw, 'user_version'), MIGRATIONS.length + 1);
   raw.close();
+});
+
+test('a store with a negative version is refused', () => {
+  const path = storePath();
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+  const raw = new DatabaseSync(path);
+  raw.exec('PRAGMA user_version = -1');
+  raw.close();
+  assert.throws(() => openStore(path), /not one this build knows/);
+});
+
+test('a store that cannot run in WAL mode is refused', () => {
+  assert.throws(() => openStore(':memory:'), /needs WAL mode/);
+});
+
+test('an impossible day is refused', () => {
+  const db = openStore(storePath());
+  const hint = fixture.hint?.[0] ?? {};
+  for (const day of ['2026-02-30', '2026-13-01', '2026-1-5', '20260101']) {
+    assert.throws(() => insert(db, 'hint', { ...hint, day }), /CHECK constraint failed/, day);
+  }
+  db.close();
+});
+
+test('a migration that ends its own transaction keeps its original error', () => {
+  const db = openStore(storePath());
+  assert.throws(() => migrate(db, [...MIGRATIONS, 'COMMIT; SELECT * FROM missing;']), /no such table: missing/);
+  db.close();
 });
 
 test('a failing migration leaves the version and the schema unchanged', () => {
@@ -162,5 +195,14 @@ test('a device or firmware change starts a new baseline segment', () => {
   const back = seen('Test Watch 1', '1.01', 4);
   assert.ok(![first, firmware, device].includes(back), 'a change back starts a segment too');
   assert.equal(seen('Test Watch 1', '1.00', 1), first, 'an observation inside a segment finds it');
+  const sameInstant = seen('Test Watch 1', '1.02', 4);
+  assert.notEqual(sameInstant, back, 'a change seen at the same instant starts a segment');
+  assert.equal(seen('Test Watch 1', '1.02', 4), sameInstant, 'and stays the current one');
+  for (const atMs of [start + 0.5, Number.POSITIVE_INFINITY, start / 1000]) {
+    assert.throws(
+      () => recordSource(db, { vendor: 'garmin', device: 'Test Watch 1', firmware: '1.02', atMs }),
+      RangeError,
+    );
+  }
   db.close();
 });
