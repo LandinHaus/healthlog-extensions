@@ -9,7 +9,7 @@ ownpulse shows your wearable data against your own past. Each morning it imports
 
 ## Status
 
-No code yet. The first release is planned in the issues of this repository. Nothing here is ready to run.
+The workspace builds, but no feature exists yet. The first release is planned in the issues of this repository. Nothing here is ready to run.
 
 ## What it is planned to do
 
@@ -32,6 +32,7 @@ Second release (v0.2): a guided morning HRV test with a Polar H10 chest strap in
 ## Docs
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): the stack and how the parts fit.
+- [AGENTS.md](AGENTS.md): the data and text rules every change follows.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability.
 
 ## License

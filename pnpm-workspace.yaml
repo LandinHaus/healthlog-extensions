@@ -1,0 +1,7 @@
+packages:
+  - server
+  - web
+  - schemas
+
+# 3 days in minutes, the cooldown Dependabot keeps.
+minimumReleaseAge: 4320
