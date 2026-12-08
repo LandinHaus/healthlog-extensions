@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'src/**/*.test.ts'",
+    "test": "node --conditions=development --test 'src/**/*.test.ts'",
     "start": "node dist/main.js"
   },
   "dependencies": {

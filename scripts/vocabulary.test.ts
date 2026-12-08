@@ -11,6 +11,7 @@ test('fails on the planted word and allows the disclaimer', () => {
   const result = run(fixture);
   assert.equal(result.status, 1);
   assert.match(result.stdout, /planted\.md:5: "arrhythmia"/);
+  assert.match(result.stdout, /planted\.md:6: "atrial fibrillation"/);
   assert.doesNotMatch(result.stdout, /:3:/);
 });
 

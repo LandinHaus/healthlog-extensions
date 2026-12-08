@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 // The bare verb "diagnose" stays allowed for the disclaimer ("It does not diagnose, treat or prevent anything").
 const WORDS =
-  /\b(diagnos(?:is|es|ed|tics?)|diseases?|disorders?|illness(?:es)?|syndromes?|symptoms?|patholog\w*|afib|atrial fibrillation|arrhythmias?|tachycardia|bradycardia|hypertension|hypotension|apnea|insomnia|diabet\w*|covid|infections?|depression|anxiety)\b/gi;
+  /\b(diagnos(?:is|es|ed|ing|tics?)|diseases?|disorders?|illness(?:es)?|syndromes?|symptoms?|patholog\w*|afib|atrial\s+fibrillation|arrhythmias?|tachycardia|bradycardia|hypertension|hypotension|apno?ea|insomnia|diabet\w*|covid|infections?|depression|anxiety)\b/gi;
 
 const files =
   process.argv.length > 2
@@ -19,14 +19,12 @@ const files =
 
 let found = 0;
 for (const file of files) {
-  readFileSync(file, 'utf8')
-    .split('\n')
-    .forEach((line, index) => {
-      for (const match of line.matchAll(WORDS)) {
-        console.log(`${file}:${index + 1}: "${match[0]}"`);
-        found++;
-      }
-    });
+  // The whole file, so a term wrapped across lines still matches.
+  const text = readFileSync(file, 'utf8');
+  for (const match of text.matchAll(WORDS)) {
+    console.log(`${file}:${text.slice(0, match.index).split('\n').length}: "${match[0].replace(/\s+/g, ' ')}"`);
+    found++;
+  }
 }
 if (found > 0) {
   console.log(`${found} disease or diagnosis word(s). Describe values and changes, never a medical condition.`);
