@@ -16,5 +16,5 @@ test('fails on the planted word and allows the disclaimer', () => {
 });
 
 test('passes a file without those words', () => {
-  assert.equal(run(join(import.meta.dirname, '..', 'ARCHITECTURE.md')).status, 0);
+  assert.equal(run(join(import.meta.dirname, '..', 'README.md')).status, 0);
 });

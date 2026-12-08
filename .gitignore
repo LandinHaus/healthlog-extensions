@@ -21,8 +21,3 @@ DI_CONNECT/
 # Secrets
 .env
 .env.*
-
-# Build and tool output
-node_modules/
-dist/
-coverage/
