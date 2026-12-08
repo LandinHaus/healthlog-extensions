@@ -36,8 +36,9 @@ jobs:
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
           docker push "$IMAGE:${TAG#v}"
-          # latest follows GitHub's latest release: never a prerelease, never a backport to an older line.
-          if [[ $(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name) == "$TAG" ]]; then
+          # latest follows GitHub's latest release, never a prerelease. Publish a backport with "Set as the latest release" unticked.
+          latest_tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ $latest_tag == "$TAG" ]]; then
             docker tag "$IMAGE:${TAG#v}" "$IMAGE:latest"
             docker push "$IMAGE:latest"
           fi
