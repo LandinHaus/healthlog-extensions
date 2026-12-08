@@ -1,41 +1,24 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LandinHaus/brand/main/ownpulse/ownpulse-dark.svg">
-  <img src="https://raw.githubusercontent.com/LandinHaus/brand/main/ownpulse/ownpulse-light.svg" width="360" alt="ownpulse">
-</picture>
+# healthlog-extensions
 
-ownpulse shows your wearable data against your own past. Each morning it imports last night's values from your Garmin account, compares them with your usual range and tells you in plain sentences what changed and what in your day coincided with it. It runs on your own server, keeps your whole history in one file you own and sends your data to no one.
+healthlog-extensions adds what a self-hosted [HealthLog](https://github.com/MBombeck/HealthLog) lacks for one household's devices and questions. Candidates are a guided morning heart rate variability (HRV) measurement with a Polar H10 chest strap, readings and ECG reports from an OMRON cuff, and personal baselines and experiments where HealthLog's own analysis falls short.
 
-**ownpulse is a non-commercial personal wellbeing and self-tracking tool, not a medical device.** It does not diagnose, treat or prevent anything. If you feel unwell or are worried about your health, talk to a doctor.
+HealthLog stays the record. healthlog-extensions talks to it only through HealthLog's documented interfaces (its REST API, custom metrics and MCP server) and keeps no store of health data of its own.
+
+**healthlog-extensions is a non-commercial personal wellbeing and self-tracking tool, not a medical device.** It does not diagnose, treat or prevent anything. If you feel unwell or are worried about your health, talk to a doctor.
 
 ## Status
 
-The workspace builds, but no feature exists yet. The first release is planned in the issues of this repository. Nothing here is ready to run.
+Planned. Nothing here runs yet. HealthLog is deployed and used first; each gap found in use then gets an issue here.
 
-## What it is planned to do
+## Principles
 
-First release (v0.1), Garmin and the morning view:
+- **Upstream first.** A feature that helps every HealthLog user is proposed to HealthLog, not built here.
+- **HealthLog is the record.** Documented interfaces only, never its database or container files. No second dashboard, login or AI layer: HealthLog has them.
+- **No code before a gap.** An extension starts from a concrete gap found while using HealthLog.
+- **Your data stays home.** No telemetry, no cloud service of its own. Health data never enters this repository, its issues or CI: tests use synthetic data only.
 
-- Imports each morning from Garmin's official Personal API, without any action from you, and once from the Garmin account export archive for your history.
-- Shows last night against your usual range: overnight heart rate, heart rate variability (HRV), respiration, sleep duration, bedtime and wake time. Your usual range is the median of your own last 60 valid nights.
-- Explains a short or unusual night from your own data (a hard workout late in the day, a later bedtime, a tag you set), each sentence traceable to a number.
-- Lets you tag a day with one tap (alcohol, caffeine after 14:00, late meal, stressful day, travel), so the explanations can use it.
-- Collects the week on one page in the app. No push notifications.
-- Exports all your data as one versioned file.
-
-Second release (v0.2): a guided morning HRV test with a Polar H10 chest strap in the browser, blood pressure readings from an OMRON cuff, and ECG reports kept as the device's own PDF (never read or interpreted by ownpulse).
-
-## Your data
-
-- Your data stays on your server. ownpulse has no account system, cloud service or telemetry of its own; its only outbound connection is to the data sources you set up.
-- Health data never goes into this repository, its issues, pull requests or CI. Tests use synthetic data only.
-
-## Docs
-
-- [ARCHITECTURE.md](ARCHITECTURE.md): the stack and how the parts fit.
-- [AGENTS.md](AGENTS.md): the data and text rules every change follows.
-- [deploy/](deploy/): a Compose example that runs the image behind a reverse proxy with forward auth.
-- [SECURITY.md](SECURITY.md): how to report a vulnerability.
+healthlog-extensions is an independent project, not affiliated with or endorsed by the HealthLog project.
 
 ## License
 
-Code and docs: [AGPL-3.0-or-later](LICENSE). The license of each file is listed in [REUSE.toml](REUSE.toml).
+Code and docs: [AGPL-3.0-or-later](LICENSE). The license of each file is listed in [REUSE.toml](REUSE.toml). HealthLog itself is licensed separately under the PolyForm Noncommercial License 1.0.0.
