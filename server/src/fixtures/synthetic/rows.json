@@ -1,0 +1,76 @@
+{
+  "source": [{ "id": 1, "vendor": "garmin", "device": "Test Watch 1", "firmware": "1.00", "from_ms": 1767225600000 }],
+  "import_run": [
+    { "id": 1, "kind": "garmin_api", "status": "ok", "started_ms": 1767337200000, "finished_ms": 1767337260000 }
+  ],
+  "daily_summary": [
+    {
+      "day": "2026-01-01",
+      "steps_count": 8000,
+      "distance_m": 6000.5,
+      "active_energy_kcal": 400,
+      "resting_heart_rate_bpm": 60,
+      "source_id": 1,
+      "import_run_id": 1,
+      "updated_ms": 1767337260000
+    }
+  ],
+  "sleep_session": [
+    {
+      "day": "2026-01-02",
+      "start_ms": 1767304800000,
+      "end_ms": 1767333600000,
+      "deep_s": 5400,
+      "light_s": 14400,
+      "rem_s": 7200,
+      "awake_s": 1800,
+      "source_id": 1,
+      "import_run_id": 1,
+      "updated_ms": 1767337260000
+    }
+  ],
+  "night_metric": [
+    {
+      "day": "2026-01-02",
+      "hrv_rmssd_ms": 50.5,
+      "resting_heart_rate_bpm": 55,
+      "respiration_brpm": 14.5,
+      "spo2_pct": 96,
+      "source_id": 1,
+      "import_run_id": 1,
+      "updated_ms": 1767337260000
+    }
+  ],
+  "heart_rate_sample": [
+    { "source_id": 1, "at_ms": 1767304800000, "heart_rate_bpm": 58 },
+    { "source_id": 1, "at_ms": 1767304860000, "heart_rate_bpm": 57 }
+  ],
+  "activity": [
+    {
+      "id": 1,
+      "external_id": "1000001",
+      "type": "running",
+      "start_ms": 1767265200000,
+      "end_ms": 1767267000000,
+      "distance_m": 5000,
+      "energy_kcal": 350,
+      "avg_heart_rate_bpm": 140,
+      "source_id": 1,
+      "import_run_id": 1,
+      "updated_ms": 1767337260000
+    }
+  ],
+  "tag": [
+    { "id": 1, "label": "travel", "start_ms": 1767225600000, "end_ms": 1767398400000, "created_ms": 1767337260000 }
+  ],
+  "hint": [
+    {
+      "id": 1,
+      "day": "2026-01-02",
+      "rule": "night-hrv-range",
+      "rule_version": 1,
+      "message_id": "hint.nightHrvBelowRange",
+      "created_ms": 1767337260000
+    }
+  ]
+}
