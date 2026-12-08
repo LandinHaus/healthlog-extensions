@@ -1,4 +1,4 @@
-// Keeps disease and diagnosis words out of README, docs and site text: healthlog-extensions is a wellbeing tool, not a medical device.
+// Keeps disease and diagnosis words out of README and docs: healthlog-extensions is a wellbeing tool, not a medical device.
 // Usage: node scripts/vocabulary.ts [file...]. Without files it checks every tracked Markdown and HTML file outside fixtures.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

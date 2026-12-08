@@ -38,6 +38,7 @@ jobs:
           package-manager-cache: false
       - run: node scripts/vocabulary.ts
       - run: node --test 'scripts/*.test.ts'
+  # Only GitHub-owned actions and an allowlist may run here, so REUSE runs from its image.
   reuse:
     runs-on: ubuntu-latest
     timeout-minutes: 5
