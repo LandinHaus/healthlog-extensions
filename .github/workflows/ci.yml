@@ -56,9 +56,28 @@ jobs:
         with:
           persist-credentials: false
       - run: docker run --rm -v "$PWD:/data" docker.io/fsfe/reuse:6.3.0@sha256:2748d04c2adeb747c9a44831bc99a9cbfd7bf7ff6fc371a4b63204944e3e47b6 lint
+  # The image as the release builds it: non-root, read-only root filesystem, behind the Compose proxy.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t ghcr.io/landinhaus/ownpulse:latest .
+      - name: Runs as the distroless nonroot user
+        run: test "$(docker image inspect -f '{{.Config.User}}' ghcr.io/landinhaus/ownpulse:latest)" = 65532
+      - name: Answers on a read-only root filesystem
+        run: |
+          docker run -d --name ownpulse --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:3000:3000 ghcr.io/landinhaus/ownpulse:latest
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/health && exit 0; sleep 1; done
+          docker logs ownpulse
+          exit 1
+      - run: deploy/test/e2e.sh
   check:
     if: always()
-    needs: [gates, node, reuse]
+    needs: [gates, node, reuse, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

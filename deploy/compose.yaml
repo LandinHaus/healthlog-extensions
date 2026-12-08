@@ -1,0 +1,38 @@
+# ownpulse behind Caddy with forward auth.
+# Set OWNPULSE_HOST (the public host name) and FORWARD_AUTH_UPSTREAM (host:port of your auth service,
+# for example authelia:9091), then run `docker compose up -d` in this folder.
+# A private image needs `docker login ghcr.io` on the server first.
+# The auth service must share the default network with the proxy, never the app network.
+name: ownpulse
+services:
+  ownpulse:
+    # Pin a release version in place of latest to choose when you update.
+    image: ghcr.io/landinhaus/ownpulse:latest
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # No published port and its own network: only the proxy reaches the app.
+    networks: [app]
+  proxy:
+    image: docker.io/library/caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+    restart: unless-stopped
+    depends_on: [ownpulse]
+    networks: [app, default]
+    ports:
+      - 80:80
+      - 443:443
+    environment:
+      OWNPULSE_HOST: ${OWNPULSE_HOST:?set OWNPULSE_HOST to the public host name}
+      FORWARD_AUTH_UPSTREAM: ${FORWARD_AUTH_UPSTREAM:?set FORWARD_AUTH_UPSTREAM to host:port of the auth service}
+      FORWARD_AUTH_URI: ${FORWARD_AUTH_URI:-/api/authz/forward-auth}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+networks:
+  default:
+  app:
+volumes:
+  caddy-data:
+  caddy-config:

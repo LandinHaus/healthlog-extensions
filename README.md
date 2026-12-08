@@ -33,6 +33,7 @@ Second release (v0.2): a guided morning HRV test with a Polar H10 chest strap in
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): the stack and how the parts fit.
 - [AGENTS.md](AGENTS.md): the data and text rules every change follows.
+- [deploy/](deploy/): a Compose example that runs the image behind a reverse proxy with forward auth.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability.
 
 ## License

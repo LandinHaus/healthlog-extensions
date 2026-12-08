@@ -1,0 +1,7 @@
+# Test override: the app replaced by a stub that echoes the user header it receives.
+services:
+  ownpulse:
+    image: docker.io/library/caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+    read_only: false
+    volumes:
+      - ./test/Caddyfile.stub:/etc/caddy/Caddyfile:ro

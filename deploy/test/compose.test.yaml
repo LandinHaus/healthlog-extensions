@@ -1,0 +1,10 @@
+# Relative paths resolve from deploy/, the folder of the first compose file.
+# Test override: a stub auth service and a loopback port in place of 80 and 443.
+services:
+  proxy:
+    ports: !override
+      - 127.0.0.1:8080:8080
+  auth:
+    image: docker.io/library/caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+    volumes:
+      - ./test/Caddyfile.stub:/etc/caddy/Caddyfile:ro
